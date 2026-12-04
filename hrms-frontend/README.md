@@ -1,16 +1,34 @@
-# React + Vite
+# HRMS Frontend (Vite + React)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+## Run
+1. Start services in this order: Eureka (8031) -> hrmsdatabase (8032) + hrmspayroll (8033) -> gateway (8030).
+2. In this folder:
+   npm install
+   npm run dev
+3. Open http://localhost:5173
 
-Currently, two official plugins are available:
+All calls go to `/api/...`; Vite proxies them to the gateway at http://localhost:8030 (see vite.config.js), so no CORS setup is needed in development.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Flow
+Every address opens the login page first. After a successful login you land on the page you asked for (or the dashboard). Log out is in the sidebar.
 
-## React Compiler
+## Pages
+| Route | Who | Backend endpoints used |
+|---|---|---|
+| /login | everyone | POST /api/v1/employees/login |
+| /signup | everyone | POST /api/v1/employees |
+| /dashboard | logged in | GET /employees/getall, GET /attendance?date=, GET /payroll/history/{id} |
+| /employees | admin | GET /employees/getall, POST, PUT /{id}, DELETE /{id} |
+| /attendance | logged in | GET /attendance, POST /check-in/{employeeId}, PATCH /{id}/check-out, DELETE /{id} (admin) |
+| /payroll/structure | admin | GET and POST /api/payroll/structure |
+| /payroll/calculate | admin | POST /api/payroll/calculate, POST /api/payroll/calculate-from-attendance |
+| /payroll/history | logged in | GET /api/payroll/history/{employeeId} |
+| /profile | logged in | GET /api/v1/employees/{id} |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Backend
+No backend changes are required. The Vite proxy avoids CORS in development.
+For a production build served from another origin, enable CORS on the gateway.
 
-## Expanding the Oxlint configuration
+## Notes
+src/config/fields.js holds the Employee and SalaryStructure field lists (already matched to your entities).
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.

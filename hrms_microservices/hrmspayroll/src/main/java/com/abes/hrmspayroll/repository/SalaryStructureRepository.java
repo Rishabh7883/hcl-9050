@@ -1,14 +1,14 @@
 package com.abes.hrmspayroll.repository;
 
-import com.abes.hrmspayroll.*;
-
 import java.util.Optional;
 
-import com.abes.hrmspayroll.entity.SalaryStructure;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import com.abes.hrmspayroll.entity.SalaryStructure;
 
 
-
+@Repository
 public interface SalaryStructureRepository
         extends JpaRepository<SalaryStructure, Long> {
 

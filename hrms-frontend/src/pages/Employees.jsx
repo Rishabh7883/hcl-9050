@@ -1,121 +1,103 @@
-
 import { useEffect, useState } from 'react';
-import Layout from '../components/Layout';
+import { employeesApi } from '../api/services.js';
+import { errMsg } from '../api/client.js';
+import EmployeeForm from '../components/EmployeeForm.jsx';
+import { DataTable, Modal, Notice, PageHeader } from '../components/ui.jsx';
+import { EMPLOYEE_FIELDS } from '../config/fields.js';
 
-function Employees({ user, setUser }) {
-  const [employees, setEmployees] = useState([]);
-  const [form, setForm] = useState({
-    name: '', email: '', password: '', designation: '', stack: ''
-  });
-  const [message, setMessage] = useState('');
+export default function Employees() {
+  const [rows, setRows] = useState([]);
+  const [query, setQuery] = useState('');
+  const [modal, setModal] = useState(null); // { mode: 'add' | 'edit', employee }
+  const [error, setError] = useState('');
+  const [ok, setOk] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  async function loadEmployees() {
+  const load = async () => {
     try {
-      const res = await fetch('http://localhost:8070/api/v1/employees');
-      if (!res.ok) throw new Error('Could not load employees');
-      setEmployees(await res.json());
-    } catch (err) {
-      setMessage(err.message);
+      setRows(await employeesApi.getAll());
+    } catch (e) {
+      setError(errMsg(e));
     }
-  }
+  };
+  useEffect(() => { load(); }, []);
 
-  useEffect(() => {
-    loadEmployees();
-  }, []);
-
-  async function addEmployee(e) {
-    e.preventDefault();
-
+  const save = async (form) => {
+    setBusy(true);
+    setError('');
     try {
-      const res = await fetch('http://localhost:8070/api/v1/employees', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form)
-      });
-
-      if (!res.ok) throw new Error('Could not add employee');
-
-      setForm({
-        name: '', email: '', password: '', designation: '', stack: ''
-      });
-      setMessage('Employee added');
-      loadEmployees();
-    } catch (err) {
-      setMessage(err.message);
+      const payload = { ...form };
+      if (modal.mode === 'add' && (await employeesApi.emailExists(form.email))) {
+        setError('An employee with this email already exists.');
+        setBusy(false);
+        return;
+      }
+      if (modal.mode === 'edit') {
+        if (!payload.password) payload.password = modal.employee.password;
+        await employeesApi.update(modal.employee.id, payload);
+        setOk('Employee updated.');
+      } else {
+        await employeesApi.add(payload);
+        setOk('Employee added.');
+      }
+      setModal(null);
+      load();
+    } catch (e) {
+      setError(errMsg(e));
+    } finally {
+      setBusy(false);
     }
-  }
+  };
 
-  async function deleteEmployee(id) {
-    if (!window.confirm('Delete this employee?')) return;
-
+  const remove = async (emp) => {
+    if (!window.confirm(`Delete ${emp.name ?? emp.email}? This cannot be undone.`)) return;
     try {
-      const res = await fetch(
-        `http://localhost:8070/api/v1/employees/${id}`,
-        { method: 'DELETE' }
-      );
-
-      if (!res.ok) throw new Error('Could not delete employee');
-
-      loadEmployees();
-    } catch (err) {
-      setMessage(err.message);
+      await employeesApi.remove(emp.id);
+      setOk('Employee deleted.');
+      load();
+    } catch (e) {
+      setError(errMsg(e));
     }
-  }
+  };
+
+  const visible = rows.filter((r) => JSON.stringify(r).toLowerCase().includes(query.toLowerCase()));
+  const columns = [
+    { key: 'id', label: 'ID' },
+    ...EMPLOYEE_FIELDS.map((f) => ({ key: f.name, label: f.label })),
+    {
+      key: 'actions',
+      label: '',
+      render: (r) => (
+        <div className="row-actions">
+          <button className="btn small secondary" onClick={() => { setError(''); setModal({ mode: 'edit', employee: r }); }}>Edit</button>
+          <button className="btn small danger" onClick={() => remove(r)}>Delete</button>
+        </div>
+      ),
+    },
+  ];
 
   return (
-    <Layout user={user} setUser={setUser}>
-      <h1>Employees</h1>
-      {message && <p>{message}</p>}
+    <>
+      <PageHeader title="Employees" subtitle={`${rows.length} on record`}>
+        <input className="search" placeholder="Search employees" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <button className="btn" onClick={() => { setError(''); setModal({ mode: 'add', employee: {} }); }}>Add employee</button>
+      </PageHeader>
+      <Notice>{!modal && error}</Notice>
+      <Notice type="success">{ok}</Notice>
+      <DataTable columns={columns} rows={visible} empty="No employees found. Add the first one." />
 
-      <div className="panel">
-        <h2>Add Employee</h2>
-
-        <form className="employee-form" onSubmit={addEmployee}>
-          {Object.keys(form).map(field => (
-            <input
-              key={field}
-              placeholder={field[0].toUpperCase() + field.slice(1)}
-              type={field === 'password' ? 'password' : 'text'}
-              value={form[field]}
-              onChange={e => setForm({
-                ...form, [field]: e.target.value
-              })}
-              required
-            />
-          ))}
-          <button className="primary-btn">Add Employee</button>
-        </form>
-      </div>
-
-      <div className="panel">
-        <h2>Employee List</h2>
-
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr><th>ID</th><th>Name</th><th>Email</th><th>Designation</th><th>Action</th></tr>
-            </thead>
-            <tbody>
-              {employees.map(e => (
-                <tr key={e.id}>
-                  <td>{e.id}</td>
-                  <td>{e.name}</td>
-                  <td>{e.email || '-'}</td>
-                  <td>{e.designation || '-'}</td>
-                  <td>
-                    <button className="delete-btn"
-                      onClick={() => deleteEmployee(e.id)}>
-                      Delete
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </Layout>
+      {modal && (
+        <Modal title={modal.mode === 'add' ? 'Add employee' : 'Edit employee'} onClose={() => setModal(null)}>
+          <Notice>{error}</Notice>
+          <EmployeeForm
+            initial={modal.employee}
+            passwordRequired={modal.mode === 'add'}
+            onSubmit={save}
+            submitLabel="Save employee"
+            busy={busy}
+          />
+        </Modal>
+      )}
+    </>
   );
 }
-
-export default Employees;

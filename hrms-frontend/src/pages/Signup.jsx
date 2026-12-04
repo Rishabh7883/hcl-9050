@@ -1,73 +1,40 @@
-
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { employeesApi } from '../api/services.js';
+import { errMsg } from '../api/client.js';
+import EmployeeForm from '../components/EmployeeForm.jsx';
+import { Notice } from '../components/ui.jsx';
 
-function Signup() {
-  const [form, setForm] = useState({
-    name: '',
-    email: '',
-    password: '',
-    designation: '',
-    stack: ''
-  });
-
-  const [message, setMessage] = useState('');
+export default function Signup() {
   const navigate = useNavigate();
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  function handleChange(e) {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  }
-
-  function handleSignup(e) {
-    e.preventDefault();
-    setMessage('');
-
-    fetch('http://localhost:8070/api/v1/employees', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form)
-    })
-      .then(async res => {
-        if (!res.ok) {
-          throw new Error(await res.text() || 'Signup failed');
-        }
-        return res.json();
-      })
-      .then(() => {
-        alert('Signup successful. Please login.');
-        navigate('/login');
-      })
-      .catch(err => setMessage(err.message));
-  }
+  const submit = async (form) => {
+    setBusy(true);
+    setError('');
+    try {
+      if (await employeesApi.emailExists(form.email)) {
+        setError('An account with this email already exists.');
+        return;
+      }
+      await employeesApi.add(form);
+      navigate('/login', { state: { registered: true } });
+    } catch (e) {
+      setError(e.response?.status === 409 ? 'An account with this email already exists.' : errMsg(e));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
-    <div className="login-page">
-      <form className="login-box" onSubmit={handleSignup}>
-        <h1>HRMS Signup</h1>
-
-        <input name="name" placeholder="Username / Full Name"
-          value={form.name} onChange={handleChange} required />
-
-        <input name="email" type="email" placeholder="Email"
-          value={form.email} onChange={handleChange} required />
-
-        <input name="password" type="password" placeholder="Password"
-          value={form.password} onChange={handleChange} required />
-
-        <input name="designation" placeholder="Designation"
-          value={form.designation} onChange={handleChange} required />
-
-        <input name="stack" placeholder="Technology Stack"
-          value={form.stack} onChange={handleChange} required />
-
-        <button className="primary-btn">Sign Up</button>
-
-        {message && <p className="error">{message}</p>}
-
-        <p>Already registered? <Link to="/login">Login</Link></p>
-      </form>
+    <div className="auth">
+      <div className="auth-card wide">
+        <h1>Create your account</h1>
+        <Notice>{error}</Notice>
+        <EmployeeForm onSubmit={submit} submitLabel="Create account" confirmPassword busy={busy} />
+        <p className="muted">Already registered? <Link to="/login">Log in</Link></p>
+      </div>
     </div>
   );
 }
-
-export default Signup;

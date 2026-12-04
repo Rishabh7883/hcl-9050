@@ -39,8 +39,9 @@ public class PayrollService {
             int year,
             int totalWorkingDays) {
 
+        // Cast removed: the Feign client now returns AttendanceResponse directly
         AttendanceResponse attendance =
-                (AttendanceResponse) attendanceClient.getMonthlyAttendance(
+                attendanceClient.getMonthlyAttendance(
                         empId, month, year
                 );
 

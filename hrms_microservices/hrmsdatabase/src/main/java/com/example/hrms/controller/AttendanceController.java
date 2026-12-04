@@ -2,10 +2,10 @@ package com.example.hrms.controller;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -18,7 +18,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.hrms.model.Attendance;
 import com.example.hrms.service.AttendanceService;
 
-@CrossOrigin(origins = "http://localhost:5173")
 @RestController
 @RequestMapping("/api/v1/attendance")
 public class AttendanceController {
@@ -33,6 +32,21 @@ public class AttendanceController {
             @RequestParam(required = false) Long employeeId,
             @RequestParam(required = false) LocalDate date) {
         return service.getAll(employeeId, date);
+    }
+
+    // Used by hrmspayroll (Feign) to count present days in a month
+    @GetMapping("/employee/{empId}/monthly")
+    public Map<String, Object> monthly(
+            @PathVariable long empId,
+            @RequestParam int month,
+            @RequestParam int year) {
+
+        long presentDays = service.getAll(empId, null).stream()
+                .filter(a -> a.getDate().getMonthValue() == month
+                        && a.getDate().getYear() == year)
+                .count();
+
+        return Map.of("presentDays", presentDays);
     }
 
     @GetMapping("/{id}")
