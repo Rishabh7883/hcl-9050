@@ -33,7 +33,7 @@ public class EmployeeController {
         this.repository = repository;
     }
 
-    @GetMapping
+    @GetMapping("/getall")
     public List<Employee> getAll() {
         return service.getAll();
     }
