@@ -1,0 +1,10 @@
+# Secrets: keep out of GitHub
+.env
+*.pem
+
+# Build output
+target/
+node_modules/
+dist/
+.idea/
+*.iml
