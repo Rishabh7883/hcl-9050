@@ -86,7 +86,7 @@ export default function CalculatePayroll() {
               <input type="number" required min="1" max="31" value={auto.totalWorkingDays} onChange={set(auto, setAuto)('totalWorkingDays')} />
             </Field>
             <MonthYear form={auto} set={set(auto, setAuto)} />
-            <div className="full"><button className="btn" disabled={busy}>Calculate from attendance</button></div>
+            <div className="full"><button className="btn" disabled={busy} aria-busy={busy}>Calculate from attendance</button></div>
           </form>
         </section>
 
@@ -104,13 +104,13 @@ export default function CalculatePayroll() {
               <input type="number" required min="0" max="31" value={manual.presentDays} onChange={set(manual, setManual)('presentDays')} />
             </Field>
             <MonthYear form={manual} set={set(manual, setManual)} />
-            <div className="full"><button className="btn" disabled={busy}>Calculate salary</button></div>
+            <div className="full"><button className="btn" disabled={busy} aria-busy={busy}>Calculate salary</button></div>
           </form>
         </section>
       </div>
 
       {result && (
-        <section className="panel">
+        <section className="panel result">
           <h2>Result</h2>
           <KeyValue data={result} />
         </section>

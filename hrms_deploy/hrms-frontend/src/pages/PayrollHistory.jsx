@@ -15,7 +15,7 @@ const COLUMNS = [
   { key: 'absentDeduction', label: 'Absence deduction' },
   { key: 'pf', label: 'PF' },
   { key: 'esi', label: 'ESI' },
-  { key: 'netSalary', label: 'Net salary' },
+  { key: 'netSalary', label: 'Net salary', className: 'strong' },
   { key: 'calculatedAt', label: 'Calculated', render: (r) => (r.calculatedAt ? String(r.calculatedAt).replace('T', ' ').slice(0, 16) : '—') },
 ];
 

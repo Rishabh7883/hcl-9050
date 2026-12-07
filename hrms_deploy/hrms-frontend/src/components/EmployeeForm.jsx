@@ -37,7 +37,7 @@ export default function EmployeeForm({ initial = {}, onSubmit, submitLabel, pass
       )}
       {localError && <div className="notice error full">{localError}</div>}
       <div className="full">
-        <button className="btn" disabled={busy}>{busy ? 'Saving…' : submitLabel}</button>
+        <button className="btn" disabled={busy} aria-busy={busy}>{busy ? 'Saving…' : submitLabel}</button>
       </div>
     </form>
   );

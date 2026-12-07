@@ -3,6 +3,7 @@ import { employeesApi } from '../api/services.js';
 import { errMsg } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { KeyValue, Notice, PageHeader } from '../components/ui.jsx';
+import { empName } from '../utils.js';
 
 export default function Profile() {
   const { user } = useAuth();
@@ -17,7 +18,18 @@ export default function Profile() {
     <>
       <PageHeader title="My profile" />
       <Notice>{error}</Notice>
-      {profile && <section className="panel"><KeyValue data={profile} /></section>}
+      {profile && (
+        <section className="panel profile">
+          <div className="profile-id">
+            <div className="avatar big" aria-hidden="true">{String(empName(profile)).trim().charAt(0).toUpperCase()}</div>
+            <div>
+              <h2>{empName(profile)}</h2>
+              <p className="muted">{profile.email}</p>
+            </div>
+          </div>
+          <KeyValue data={profile} />
+        </section>
+      )}
     </>
   );
 }

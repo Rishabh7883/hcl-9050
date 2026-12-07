@@ -67,7 +67,7 @@ export default function SalaryStructure() {
           <Field label="Employee ID">
             <input type="number" required min="1" value={empId} onChange={(e) => setEmpId(e.target.value)} />
           </Field>
-          <button className="btn secondary" disabled={busy}>Load structure</button>
+          <button className="btn secondary" disabled={busy} aria-busy={busy}>Load structure</button>
         </form>
       </section>
 
@@ -88,7 +88,7 @@ export default function SalaryStructure() {
                 <input type="number" step="0.01" min="0" required={f.required} value={form[f.name]} onChange={(e) => setForm({ ...form, [f.name]: e.target.value })} />
               </Field>
             ))}
-            <div className="full"><button className="btn" disabled={busy}>Save structure</button></div>
+            <div className="full"><button className="btn" disabled={busy} aria-busy={busy}>Save structure</button></div>
           </form>
         </section>
       )}

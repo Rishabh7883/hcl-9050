@@ -4,6 +4,7 @@ import { errMsg } from '../api/client.js';
 import EmployeeForm from '../components/EmployeeForm.jsx';
 import { DataTable, Modal, Notice, PageHeader } from '../components/ui.jsx';
 import { EMPLOYEE_FIELDS } from '../config/fields.js';
+import Icon from '../components/Icon.jsx';
 
 export default function Employees() {
   const [rows, setRows] = useState([]);
@@ -79,8 +80,11 @@ export default function Employees() {
   return (
     <>
       <PageHeader title="Employees" subtitle={`${rows.length} on record`}>
-        <input className="search" placeholder="Search employees" value={query} onChange={(e) => setQuery(e.target.value)} />
-        <button className="btn" onClick={() => { setError(''); setModal({ mode: 'add', employee: {} }); }}>Add employee</button>
+        <div className="search-box">
+          <Icon name="search" size={16} />
+          <input className="search" placeholder="Search employees" value={query} onChange={(e) => setQuery(e.target.value)} />
+        </div>
+        <button className="btn with-icon" onClick={() => { setError(''); setModal({ mode: 'add', employee: {} }); }}><Icon name="plus" size={16} />Add employee</button>
       </PageHeader>
       <Notice>{!modal && error}</Notice>
       <Notice type="success">{ok}</Notice>

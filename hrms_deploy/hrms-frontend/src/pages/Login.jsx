@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import { Field, Notice } from '../components/ui.jsx';
+import { AuthShell, Field, Notice } from '../components/ui.jsx';
 
 export default function Login() {
   const { user, login } = useAuth();
@@ -29,9 +29,12 @@ export default function Login() {
   };
 
   return (
-    <div className="auth">
-      <form className="auth-card" onSubmit={submit}>
-        <h1>Log in to HRMS</h1>
+    <AuthShell>
+      <form className="auth-form" onSubmit={submit}>
+        <div>
+          <h1>Log in</h1>
+          <p className="muted">Use the email and password of your HRMS account.</p>
+        </div>
         <Notice type="success">{location.state?.registered && 'Account created. Log in to continue.'}</Notice>
         <Notice>{error}</Notice>
         <Field label="Email">
@@ -40,9 +43,9 @@ export default function Login() {
         <Field label="Password">
           <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>
-        <button className="btn" disabled={busy}>{busy ? 'Logging in…' : 'Log in'}</button>
+        <button className="btn lg" disabled={busy} aria-busy={busy}>{busy ? 'Logging in…' : 'Log in'}</button>
         <p className="muted">New here? <Link to="/signup">Create an account</Link></p>
       </form>
-    </div>
+    </AuthShell>
   );
 }

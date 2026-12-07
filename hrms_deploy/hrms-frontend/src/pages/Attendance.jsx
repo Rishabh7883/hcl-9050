@@ -4,6 +4,7 @@ import { errMsg } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { DataTable, Field, Notice, PageHeader } from '../components/ui.jsx';
 import { attEmp, attIn, attOut, fmtDate, fmtTime, today } from '../utils.js';
+import { useNow } from '../hooks/index.js';
 
 export default function Attendance() {
   const { user, isAdmin } = useAuth();
@@ -12,6 +13,7 @@ export default function Attendance() {
   const [filters, setFilters] = useState({ employeeId: '', date: '' });
   const [error, setError] = useState('');
   const [ok, setOk] = useState('');
+  const now = useNow();
 
   const loadMine = async () => {
     const r = await attendanceApi.list({ employeeId: user.id, date: today() });
@@ -74,12 +76,17 @@ export default function Attendance() {
       <Notice>{error}</Notice>
       <Notice type="success">{ok}</Notice>
 
-      <section className="panel">
-        <h2>Today</h2>
-        <p>{status}</p>
+      <section className="panel today">
+        <div className="today-clock">
+          <div className="clock" aria-label="Current time">{now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</div>
+          <div className={`pill ${!mine ? 'idle' : attOut(mine) ? 'done' : 'live'}`}>
+            <span className="dot" />
+            {status}
+          </div>
+        </div>
         <div className="links">
-          <button className="btn" onClick={checkIn} disabled={!!mine}>Check in</button>
-          <button className="btn secondary" onClick={checkOut} disabled={!mine || !!attOut(mine)}>Check out</button>
+          <button className="btn lg" onClick={checkIn} disabled={!!mine}>Check in</button>
+          <button className="btn secondary lg" onClick={checkOut} disabled={!mine || !!attOut(mine)}>Check out</button>
         </div>
       </section>
 

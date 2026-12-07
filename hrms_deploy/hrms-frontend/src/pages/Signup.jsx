@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { employeesApi } from '../api/services.js';
 import { errMsg } from '../api/client.js';
 import EmployeeForm from '../components/EmployeeForm.jsx';
-import { Notice } from '../components/ui.jsx';
+import { AuthShell, Notice } from '../components/ui.jsx';
 
 export default function Signup() {
   const navigate = useNavigate();
@@ -28,13 +28,16 @@ export default function Signup() {
   };
 
   return (
-    <div className="auth">
-      <div className="auth-card wide">
-        <h1>Create your account</h1>
+    <AuthShell wide>
+      <div className="auth-form">
+        <div>
+          <h1>Create your account</h1>
+          <p className="muted">It takes a minute. You can log in right after.</p>
+        </div>
         <Notice>{error}</Notice>
         <EmployeeForm onSubmit={submit} submitLabel="Create account" confirmPassword busy={busy} />
         <p className="muted">Already registered? <Link to="/login">Log in</Link></p>
       </div>
-    </div>
+    </AuthShell>
   );
 }

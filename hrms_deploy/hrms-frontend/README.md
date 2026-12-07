@@ -32,3 +32,10 @@ For a production build served from another origin, enable CORS on the gateway.
 ## Notes
 src/config/fields.js holds the Employee and SalaryStructure field lists (already matched to your entities).
 
+
+## UI notes
+The interface was restyled without touching routes, API calls, auth or form logic.
+- Styling lives in `src/index.css` (design tokens at the top). Colours, radii and motion timings are all CSS variables.
+- Fonts: Bricolage Grotesque (headings) and IBM Plex Sans (body), loaded from Google Fonts in `index.html`.
+- Icons are inline SVG in `src/components/Icon.jsx`; no new npm packages were added.
+- Motion: stat count-up and clock (`src/hooks/index.js`), modal enter/exit, sidebar active indicator, button busy spinners, notice slide-in, login orbit. All of it is switched off when the system asks for reduced motion.
