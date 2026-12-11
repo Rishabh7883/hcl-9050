@@ -1,5 +1,5 @@
 package com.hcl.solidprinciple.dip;
 
-public class Notifier {
-    
+public interface Notifier {
+    void send(String message);
 }
