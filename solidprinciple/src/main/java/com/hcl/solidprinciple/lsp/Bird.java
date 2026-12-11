@@ -1,5 +1,5 @@
 package com.hcl.solidprinciple.lsp;
 
-public class Bird {
-    
+public interface Bird {
+    void eat();
 }

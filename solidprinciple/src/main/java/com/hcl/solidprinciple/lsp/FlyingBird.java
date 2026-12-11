@@ -1,5 +1,5 @@
 package com.hcl.solidprinciple.lsp;
 
-public class FlyingBird {
-    
+public interface FlyingBird extends Bird {
+    void fly();
 }

@@ -1,5 +1,5 @@
 package com.hcl.solidprinciple.isp;
 
-public class Fax {
-    
+public interface Fax {
+    void fax();
 }
